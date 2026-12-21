@@ -2,21 +2,21 @@ name: Tests
 on: push
 jobs:
   tests:
-    name: ${{ matrix.tox == 'normal' && format('py{0}', matrix.python) ||
+    name: ${{ matrix.tox == 'normal' && format('py{0}', matrix.python) || 
       matrix.tox }}
-    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.os || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.9', '3.10', '3.11', '3.12', '3.13']
+        python: ['3.10', '3.11', '3.12', '3.13']
         tox: [normal]
         include:
-        - python: '3.9'
-          tox: py39-min
+        - python: '3.10'
+          tox: py310-min
         - python: '3.13'
           tox: py313-noflaskbabel
-        - python: '3.9'
-          tox: py39-sqlalchemy1
+        - python: '3.10'
+          tox: py310-sqlalchemy1
         - python: '3.13'
           tox: py313-sqlalchemy1
     services:
@@ -67,9 +67,9 @@ jobs:
     - name: Set up PostgreSQL hstore module
       env:
         PGPASSWORD: postgres
-      run: psql -U postgres -h localhost -c 'CREATE EXTENSION hstore;'
+      run: psql -U postgres -h localhost -c 'CREATE EXTENSION hstore;' 
         flask_admin_test
-    - run: uv run --locked tox run -e ${{ matrix.tox == 'normal' &&
+    - run: uv run --locked tox run -e ${{ matrix.tox == 'normal' && 
         format('py{0}', matrix.python) || matrix.tox }}
   not_tests:
     name: ${{ matrix.tox }}
